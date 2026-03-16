@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Roteiros Escolares 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0e0f13;
+      --surface:   #16181f;
+      --border:    #252730;
+      --accent:    #4f7cff;
+      --accent2:   #ff6b6b;
+      --accent3:   #34d399;
+      --text:      #e8eaf0;
+      --muted:     #6b7280;
+      --card:      #1c1e27;
+      --hover:     #21242e;
+      --radius:    12px;
+      --radius-sm: 6px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 28px 40px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-mark {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.3px;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    .pill {
+      margin-left: auto;
+      background: rgba(79,124,255,0.12);
+      border: 1px solid rgba(79,124,255,0.3);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 0;
+      max-height: calc(100vh - 89px);
+    }
+
+    /* ── PAINEL ESQUERDO ── */
+    .panel-left {
+      border-right: 1px solid var(--border);
+      padding: 28px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* ── SELEÇÃO DE DIA ── */
+    .dias-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .dia-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .dia-btn:hover { background: var(--hover); color: var(--text); border-color: #3a3d4a; }
+
+    .dia-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      font-weight: 500;
+    }
+
+    /* ── DATA ── */
+    .date-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .date-input:focus { border-color: var(--accent); }
+
+    /* ── TURMAS ── */
+    .turmas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      max-height: 280px;
+    }
+
+    .turma-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.12s;
+      border: 1px solid transparent;
+    }
+
+    .turma-item:hover { background: var(--hover); }
+
+    .turma-item.active {
+      background: rgba(79,124,255,0.1);
+      border-color: rgba(79,124,255,0.3);
+    }
+
+    .turma-check {
+      width: 16px; height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border);
+      display: grid; place-items: center;
+      flex-shrink: 0;
+      transition: all 0.12s;
+    }
+
+    .turma-item.active .turma-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .turma-item.active .turma-check::after {
+      content: '✓';
+      font-size: 10px;
+      color: white;
+    }
+
+    .turma-name {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* ── AÇÕES ── */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: #3d6af5; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--hover); transform: translateY(-1px); }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-zip {
+      background: rgba(52,211,153,0.1);
+      color: var(--accent3);
+      border: 1px solid rgba(52,211,153,0.3);
+    }
+    .btn-zip:hover { background: rgba(52,211,153,0.18); }
+    .btn-zip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── PAINEL DIREITO ── */
+    .panel-right {
+      padding: 28px 32px;
+      overflow-y: auto;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .preview-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .preview-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── GRADE DE AULAS ── */
+    .aulas-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .aula-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 32px 1fr 1fr;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .aula-card:hover { border-color: #3a3d4a; }
+
+    .aula-num {
+      width: 32px; height: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .aula-disc {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .aula-disc.empty { color: var(--muted); font-style: italic; font-family: 'DM Mono', monospace; font-weight: 400; }
+
+    .aula-prof {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ── ESTADO VAZIO ── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 300px;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      font-size: 40px;
+      opacity: 0.4;
+    }
+
+    .empty-state p { font-size: 13px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 100;
+      max-width: 320px;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: rgba(52,211,153,0.4); }
+    .toast.error { border-color: rgba(255,107,107,0.4); }
+
+    /* ── LOADING ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* ── SCROLL ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── DIVISOR ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; max-height: none; }
+      header { padding: 16px 20px; }
+      .panel-left { padding: 20px; }
+      .panel-right { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">R</div>
+  <h1>Roteiros <span>Escolares</span></h1>
+  <span class="pill">2026</span>
+</header>
+
+<main>
+  <!-- ── PAINEL ESQUERDO ── -->
+  <div class="panel-left">
+
+    <!-- Dia da semana -->
+    <div>
+      <div class="section-label">Dia da semana</div>
+      <div class="dias-grid">
+        {% for dia in dias %}
+        <button class="dia-btn" data-dia="{{ dia }}" onclick="selecionarDia('{{ dia }}')">
+          {{ dia[:3] }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Data -->
+    <div>
+      <div class="section-label">Data</div>
+      <input type="date" id="inputData" class="date-input" />
+    </div>
+
+    <!-- Turma -->
+    <div style="flex:1; overflow:hidden; display:flex; flex-direction:column;">
+      <div class="section-label">Turma</div>
+      <div class="turmas-list">
+        {% for turma in turmas %}
+        <div class="turma-item" data-turma="{{ turma }}" onclick="selecionarTurma('{{ turma }}')">
+          <div class="turma-check"></div>
+          <span class="turma-name">{{ turma }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="actions">
+      <button class="btn btn-primary" id="btnGerar" onclick="gerarDocumento()" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Gerar documento
+      </button>
+      <div class="divider"></div>
+      <button class="btn btn-zip" id="btnTodas" onclick="gerarTodas()" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+        Gerar todas as turmas (.zip)
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ── PAINEL DIREITO ── -->
+  <div class="panel-right">
+    <div id="previewArea">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>Selecione um dia e uma turma para visualizar as aulas.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toastIcon">✓</span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+  let diaSelecionado = null;
+  let turmaSelecionada = null;
+
+  // Preencher data com hoje
+  const hoje = new Date();
+  document.getElementById('inputData').value = hoje.toISOString().split('T')[0];
+
+  function selecionarDia(dia) {
+    diaSelecionado = dia;
+    document.querySelectorAll('.dia-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.dia-btn[data-dia="${dia}"]`).classList.add('active');
+    document.getElementById('btnTodas').disabled = false;
+    atualizarPreview();
+    verificarBotao();
+  }
+
+  function selecionarTurma(turma) {
+    turmaSelecionada = turma;
+    document.querySelectorAll('.turma-item').forEach(t => t.classList.remove('active'));
+    document.querySelector(`.turma-item[data-turma="${turma}"]`).classList.add('active');
+    atualizarPreview();
+    verificarBotao();
+  }
+
+  function verificarBotao() {
+    document.getElementById('btnGerar').disabled = !(diaSelecionado && turmaSelecionada);
+  }
+
+  async function atualizarPreview() {
+    if (!diaSelecionado || !turmaSelecionada) return;
+
+    const res = await fetch(`/api/preview?turma=${encodeURIComponent(turmaSelecionada)}&dia=${encodeURIComponent(diaSelecionado)}`);
+    const data = await res.json();
+
+    const area = document.getElementById('previewArea');
+
+    if (!data.aulas || data.aulas.length === 0) {
+      area.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>Sem aulas cadastradas para esta combinação.</p></div>`;
+      return;
+    }
+
+    const horariosBase = ['07:20','08:10','09:20','10:10','11:20','12:10','12:50'];
+    let html = `
+      <div class="preview-header">
+        <div class="preview-title">${data.turma}</div>
+        <div class="preview-meta">${data.dia}-feira · ${data.aulas.filter(a => a.disc).length} aulas</div>
+      </div>
+      <div class="aulas-grid">
+    `;
+
+    data.aulas.forEach((aula, i) => {
+      const isVazia = !aula.disc;
+      html += `
+        <div class="aula-card">
+          <div class="aula-num">${i+1}ª</div>
+          <div>
+            <div class="aula-disc ${isVazia ? 'empty' : ''}">${isVazia ? '— vazio —' : aula.disc}</div>
+            <div style="font-size:10px; color: var(--muted); margin-top:2px;">${horariosBase[i] || ''}</div>
+          </div>
+          <div class="aula-prof">${aula.prof || ''}</div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    area.innerHTML = html;
+  }
+
+  async function gerarDocumento() {
+    if (!diaSelecionado || !turmaSelecionada) return;
+
+    const btn = document.getElementById('btnGerar');
+    const dataInput = document.getElementById('inputData').value;
+    const [ano, mes, dia] = dataInput.split('-');
+    const dataFmt = `${dia}/${mes}/${ano}`;
+
+    btn.innerHTML = `<div class="spinner"></div> Gerando...`;
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/gerar', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ turma: turmaSelecionada, dia: diaSelecionado, data: dataFmt })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        mostrarToast('error', '✗ ' + (err.error || 'Erro desconhecido'));
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Roteiro_${turmaSelecionada.split(' ')[0]}_${diaSelecionado}_${dataFmt.replace(/\//g, '-')}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('success', '✓ Documento gerado com sucesso!');
+    } catch (e) {
+      mostrarToast('error', '✗ Erro na comunicação com o servidor');
+    } finally {
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Gerar documento`;
+      btn.disabled = false;
+    }
+  }
+
+  async function gerarTodas() {
+    if (!diaSelecionado) return;
+
+    const btn = document.getElementById('btnTodas');
+    const dataInput = document.getElementById('inputData').value;
+    const [ano, mes, dia] = dataInput.split('-');
+    const dataFmt = `${dia}/${mes}/${ano}`;
+
+    btn.innerHTML = `<div class="spinner"></div> Gerando ZIP...`;
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/gerar-dia', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ dia: diaSelecionado, data: dataFmt })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        mostrarToast('error', '✗ ' + (err.error || 'Erro desconhecido'));
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Roteiros_${diaSelecionado}_${dataFmt.replace(/\//g, '-')}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('success', '✓ ZIP com todas as turmas gerado!');
+    } catch (e) {
+      mostrarToast('error', '✗ Erro na comunicação com o servidor');
+    } finally {
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg> Gerar todas as turmas (.zip)`;
+      btn.disabled = false;
+      document.getElementById('btnTodas').disabled = false;
+    }
+  }
+
+  let toastTimeout;
+  function mostrarToast(tipo, mensagem) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = mensagem;
+    el.className = `toast ${tipo} show`;
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
